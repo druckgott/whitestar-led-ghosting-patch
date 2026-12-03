@@ -73,6 +73,7 @@ off. Lamps about 5–8 % dimmer. On a real Playboy it removed the ghosting the r
 | The Simpsons Pinball Party CPU 4.00 | emulator only | `$37FF` |
 | The Simpsons Pinball Party CPU 3.00 | emulator only | `$A1FF` |
 | The Simpsons Pinball Party CPU 2.04 | emulator only | `$59FF` |
+| The Lord of the Rings CPU 10.02 (US) | real machine (PinSound RocketCPU instead of the original CPU board): regular patch, no ghosting noticed (user report); checksum before patch `$BBFF` | `$A4FF` |
 | The Lord of the Rings CPU 8.00 | emulator only | `$7DFF` (alternative `$75FF`) |
 | Playboy CPU 5.00 | real machine: regular patch not enough, **use the alternative** (ghosting gone, user report) | `$65FF` (alternative `$5EFF`) |
 
