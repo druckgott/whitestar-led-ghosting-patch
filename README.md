@@ -64,18 +64,18 @@ off. Lamps about 5–8 % dimmer. On a real Playboy it removed the ghosting the r
 
 | | Original | Patched | How |
 |---|---|---|---|
-| Current through LED of lamp 3 while lamp 11 is lit (TSPP 5.00) | 60–110 µA | 0.0 µA | measured, multimeter, real machine |
+| Current through LED of lamp 3 while lamp 11 is lit (TSPP 5.00) | 60–110 µA | 0.0 µA | measured, multimeter, $\color{green}{\textbf{real machine}}$ |
 | Lamps lit, lamp-on time, watchdog timing | – | same (±0.7 %) | MAME, all ROMs below |
 
 | ROM | Status | Test-menu checksum after patch |
 |---|---|---|
-| The Simpsons Pinball Party CPU 5.00 | real machine, measured | `$D9FF` |
+| The Simpsons Pinball Party CPU 5.00 | $\color{green}{\textbf{real machine}}$, measured | `$D9FF` |
 | The Simpsons Pinball Party CPU 4.00 | emulator only | `$37FF` |
 | The Simpsons Pinball Party CPU 3.00 | emulator only | `$A1FF` |
 | The Simpsons Pinball Party CPU 2.04 | emulator only | `$59FF` |
-| The Lord of the Rings CPU 10.02 (US) | real machine (PinSound RocketCPU instead of the original CPU board): regular patch, no ghosting noticed (user report); checksum before patch `$BBFF` | `$A4FF` |
+| The Lord of the Rings CPU 10.02 (US) | $\color{green}{\textbf{real machine}}$ (PinSound RocketCPU instead of the original CPU board): regular patch, no ghosting noticed (user report); checksum before patch `$BBFF` | `$A4FF` |
 | The Lord of the Rings CPU 8.00 | emulator only | `$7DFF` (alternative `$75FF`) |
-| Playboy CPU 5.00 | real machine: regular patch not enough, **use the alternative** (ghosting gone, user report) | `$65FF` (alternative `$5EFF`) |
+| Playboy CPU 5.00 | $\color{green}{\textbf{real machine}}$: regular patch not enough, **use the alternative** (ghosting gone, user report) | `$65FF` (alternative `$5EFF`) |
 
 Other Whitestar CPU ROMs: the patcher looks for the lamp driver and refuses unless all safety
 checks pass. Such ROMs are untested – try them in PinMAME first.
