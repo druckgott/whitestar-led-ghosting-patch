@@ -52,7 +52,7 @@ column is lit. On TSPP this is lamp n−8, e.g. Shoot Again (lamp 3) glows while
 The row goes off at the same moment as before; the lamp interrupt runs a few microseconds longer,
 in the emulator game and lamp shows keep their speed. The version text is
 **not** changed (so no settings, audits or high scores are reset). Only the checksum shown in
-the test menu differs. 48 bytes change in total; the new 29-byte routine sits in unused space
+the test menu differs. About 50 bytes change in total; the new routine sits in unused space
 at the end of the ROM.
 
 **Alternative patch** (checkbox, not offered for TSPP): only if the regular patch still leaves
@@ -76,9 +76,15 @@ off. Lamps about 5–8 % dimmer. On a real Playboy it removed the ghosting the r
 | The Lord of the Rings CPU 10.02 (US) | $\color{green}{\textbf{real machine}}$ (PinSound RocketCPU instead of the original CPU board): regular patch, no ghosting noticed (user report); checksum before patch `$BBFF` | `$A4FF` |
 | The Lord of the Rings CPU 8.00 | emulator only | `$7DFF` (alternative `$75FF`) |
 | Playboy CPU 5.00 | $\color{green}{\textbf{real machine}}$: regular patch not enough, **use the alternative** (ghosting gone, user report) | `$65FF` (alternative `$5EFF`) |
+| Godzilla CPU 2.05 | emulator only (regular patch) | `$9AFF` |
+| GoldenEye CPU 4.04 | **not supported**: refused by the safety checks; other code in this ROM points into the lamp driver, so a change there cannot be shown to be safe | – |
 
 Other Whitestar CPU ROMs: the patcher looks for the lamp driver and refuses unless all safety
 checks pass. Such ROMs are untested – try them in PinMAME first.
+
+## Support
+
+If the patch helps you: [☕ Ko-fi](https://ko-fi.com/druckgott)
 
 ## Self-check
 

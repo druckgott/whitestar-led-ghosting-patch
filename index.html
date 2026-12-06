@@ -63,6 +63,7 @@ footer{margin-top:3em;font-size:.9rem;color:var(--mute)}
 <header>
   <div class="row">
     <div class="mute">Whitestar · LED ghosting · independent tool</div>
+    <a class="btn" style="padding:4px 12px;margin-left:auto;margin-right:8px" href="https://ko-fi.com/druckgott" target="_blank" rel="noopener"><span data-l="en">☕ Support on Ko-fi</span><span data-l="de">☕ Unterstützen auf Ko-fi</span></a>
     <div class="lang" role="group" aria-label="Language">
       <button data-set="en" aria-pressed="true">EN</button>
       <button data-set="de" aria-pressed="false">DE</button>
@@ -107,7 +108,7 @@ footer{margin-top:3em;font-size:.9rem;color:var(--mute)}
       <li><b>The old column data stays on</b> until the new data replaces it, instead of being cleared together with the row. The row that was just switched off can finish turning off through its own lamps, which were lit anyway.</li>
       <li><b>Rows without any lit lamp are no longer switched on.</b> The only exception is row 1: it gets a pulse of 2.5 µs, because the watchdog of the I/O board listens on that output. In our circuit calculation the pulse is far too short to make the row conduct.</li>
     </ol>
-    <p>The new output step (29 bytes) goes into unused space at the end of the ROM; the old step jumps there. The checksum is re-balanced so that the game's own ROM self-test still passes. In total 48 bytes differ from the original.</p>
+    <p>The new output step goes into unused space at the end of the ROM; the old step jumps there. The checksum is re-balanced so that the game's own ROM self-test still passes. In total about 50 bytes differ from the original.</p>
     <h3>What stays the same</h3>
     <ul>
       <li>The row is switched off at the same moment as before. The lamp interrupt runs a few microseconds longer; in the emulator the game, lamp shows and switch scanning keep their speed (no growing delay).</li>
@@ -123,7 +124,7 @@ footer{margin-top:3em;font-size:.9rem;color:var(--mute)}
       <li><b>Die alten Spaltendaten bleiben stehen</b>, bis die neuen sie ersetzen, statt mit der Zeile gelöscht zu werden. Die gerade abgeschaltete Zeile kann so über ihre eigenen Lampen, die ohnehin leuchteten, fertig abschalten.</li>
       <li><b>Zeilen ohne leuchtende Lampe werden nicht mehr eingeschaltet.</b> Einzige Ausnahme ist Zeile 1: Sie bekommt einen Impuls von 2,5 µs, weil der Watchdog des I/O-Boards an diesem Ausgang hängt. Nach unserer Schaltungsrechnung ist der Impuls viel zu kurz, um die Zeile leiten zu lassen.</li>
     </ol>
-    <p>Der neue Ausgabeschritt (29 Bytes) liegt in ungenutztem Platz am Ende der ROM; der alte Schritt springt dorthin. Die Prüfsumme wird so ausgeglichen, dass der ROM-Selbsttest des Spiels weiter besteht. Insgesamt unterscheiden sich 48 Bytes vom Original.</p>
+    <p>Der neue Ausgabeschritt liegt in ungenutztem Platz am Ende der ROM; der alte Schritt springt dorthin. Die Prüfsumme wird so ausgeglichen, dass der ROM-Selbsttest des Spiels weiter besteht. Insgesamt unterscheiden sich etwa 50 Bytes vom Original.</p>
     <h3>Was gleich bleibt</h3>
     <ul>
       <li>Die Zeile geht im selben Moment aus wie vorher. Der Lampen-Interrupt dauert einige Mikrosekunden länger; im Emulator behalten Spiel, Lampenshows und Schalterabfrage ihr Tempo (kein wachsender Versatz).</li>
@@ -208,7 +209,7 @@ footer{margin-top:3em;font-size:.9rem;color:var(--mute)}
   </div>
 </section>
 
-<footer><a href="https://github.com/druckgott/whitestar-led-ghosting-patch">Source on GitHub</a> · MIT License + attribution · <span data-l="en">independent tool, no ROM data included</span><span data-l="de">unabhängiges Werkzeug, keine ROM-Daten enthalten</span></footer>
+<footer><a href="https://github.com/druckgott/whitestar-led-ghosting-patch">Source on GitHub</a> · <a href="https://ko-fi.com/druckgott" target="_blank" rel="noopener">Ko-fi</a> · MIT License + attribution · <span data-l="en">independent tool, no ROM data included</span><span data-l="de">unabhängiges Werkzeug, keine ROM-Daten enthalten</span></footer>
 </main>
 
 <script src="patch.js"></script>
@@ -228,7 +229,7 @@ document.querySelectorAll(".lang button").forEach((b) => b.onclick = () => setLa
 
 // ROM table
 const STATUS = { device: ["on a real machine (measured)", "am echten Gerät (gemessen)"], report: ["real machine: use this one, ghosting gone (user report)", "echtes Gerät: diesen nehmen, Ghosting weg (Nutzerbericht)"], emulator: ["emulator only", "nur Emulator"] };
-const SUMS = { "c1c37212c983c40cfca011b2f93451b8949b4efb": "$75FF", "b7bdbd65b3c97d74a8814bd774ee4bb8bdc72c30": "$5EFF", "24d2562c6250c6234fa3ff0675290986fc064495": "$D9FF", "8f9975559192311e053bf738237d060703faffdd": "$37FF", "c19e2b44e0122837ede484fa6603dadfc68900a5": "$A1FF", "7e34288aa07ba76a4fd61ccb60f7f53c6bb7bf06": "$59FF", "85b466d3bcf502ecf0600e37c2fda5e622c533b2": "$7DFF", "b394296977983a0ec401cd574f54758052878488": "$65FF" };
+const SUMS = { "c1c37212c983c40cfca011b2f93451b8949b4efb": "$75FF", "b7bdbd65b3c97d74a8814bd774ee4bb8bdc72c30": "$5EFF", "24d2562c6250c6234fa3ff0675290986fc064495": "$D9FF", "8f9975559192311e053bf738237d060703faffdd": "$37FF", "c19e2b44e0122837ede484fa6603dadfc68900a5": "$A1FF", "7e34288aa07ba76a4fd61ccb60f7f53c6bb7bf06": "$59FF", "85b466d3bcf502ecf0600e37c2fda5e622c533b2": "$7DFF", "b394296977983a0ec401cd574f54758052878488": "$65FF", "848272a27fb5410c44769f2e011f8f0bca660331": "$9AFF" };
 function fillRoms() {
   $("#romtab tbody").innerHTML = Object.values(LedPatch.KNOWN).map((k) =>
     `<tr><td>${k.name}</td><td><span class="tag ${k.status === "device" ? "m" : "v"}">${T(...STATUS[k.status])}</span></td><td><code>${SUMS[k.out] || "–"}</code>${k.altOut ? ` · ${T("alt.", "alt.")} <code>${SUMS[k.altOut]}</code>${k.altStatus ? ` <span class="tag m">${T(...STATUS[k.altStatus])}</span>` : ""}` : ""}</td></tr>`).join("");

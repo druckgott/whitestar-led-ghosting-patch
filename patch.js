@@ -21,6 +21,7 @@
     "78d793cecbc6561a891ff8007f33c63ec5515e9f": { name: "The Simpsons Pinball Party CPU 2.04", out: "7e34288aa07ba76a4fd61ccb60f7f53c6bb7bf06", status: "emulator", noAlt: true },
     "bd6fd25e17cee40d6bb842367b1ce922bbd46003": { name: "The Lord of the Rings CPU 8.00", out: "85b466d3bcf502ecf0600e37c2fda5e622c533b2", altOut: "c1c37212c983c40cfca011b2f93451b8949b4efb", status: "emulator" },
     "2aab64eee57e9569c3cc1bde28cda69ff4cacc69": { name: "Playboy CPU 5.00", out: "b394296977983a0ec401cd574f54758052878488", altOut: "b7bdbd65b3c97d74a8814bd774ee4bb8bdc72c30", status: "emulator", altStatus: "report" },
+    "37dcbe84c54e1b8f279f78e7a11544040e98c0b3": { name: "Godzilla CPU 2.05", out: "848272a27fb5410c44769f2e011f8f0bca660331", status: "emulator", noAlt: true },
   };
   const MARGIN = 16;             // unknown ROMs: keep 16 fill bytes after the last used byte
 
@@ -33,15 +34,22 @@
 
   // Search patterns (-1 = any byte): the two places where any program must write the lamp ports
   // $2008/$200A of the Whitestar I/O board. Short, fixed by the hardware addresses.
-  const SIG_CLEAR = [0xCC, 0x00, 0x00, 0xB7, 0x20, 0x0A, 0xFD, 0x20, 0x08];
-  // Output step, two variants: at the end of the driver (jmp) or inside it (jsr).
+  // Clear step, two variants; col = offset of the instruction that clears the column data.
+  const CLEARS = [
+    { sig: [0xCC, 0x00, 0x00, 0xB7, 0x20, 0x0A, 0xFD, 0x20, 0x08], col: 3 },
+    { sig: [0x7F, 0x20, 0x0A, 0xCC, 0x00, 0x00, 0xFD, 0x20, 0x08], col: 0 },
+  ];
+  // Output step: at the end of the driver (jmp) or inside it (jsr; the pattern includes the code after it,
+  // which reloads A, B and X before reading them).
   const SHAPES = [
     { sig: [0xDC, -1, 0xB7, 0x20, 0x0A, 0x8E, -1, -1, 0xEC, 0x85, 0xFD, 0x20, 0x08, 0x39], dp: 1, tab: 6, call: 0x7E,
       head: (dp) => [0xDC, dp] },
     { sig: [0xB7, 0x20, 0x0A, 0xD6, -1, 0x58, 0x8E, -1, -1, 0xEC, 0x85, 0xFD, 0x20, 0x08, 0x96, -1, 0x4C, 0x81, 0x0A, 0x25, -1, 0x4F, 0x7C],
       dp: 4, tab: 7, call: 0xBD, head: (dp) => [0xD6, dp, 0x58] },
+    { sig: [0xB7, 0x20, 0x0A, 0xD6, -1, 0x58, 0x8E, -1, -1, 0xEC, 0x85, 0xFD, 0x20, 0x08, 0x96, -1, 0x4C, 0x81, 0x0A, 0x25, 0x01, 0x4F,
+      0x97, -1, 0x8E, -1, -1, 0xD6], dp: 4, tab: 7, call: 0xBD, head: (dp) => [0xD6, dp, 0x58] },
   ];
-  const OUT_LEN = 14;            // bytes of the output step we overwrite (both shapes)
+  const OUT_LEN = 14;            // bytes of the output step we overwrite (all shapes)
   const routine = (s, tab, dp) => [0x8E, tab >> 8, tab & 0xFF, ...s.head(dp), ...TAIL];
   const DONE = SHAPES.map((s) => [...s.head(-1), ...TAIL.slice(0, 11)]);   // start of our routine = already patched
 
@@ -142,11 +150,11 @@
     if (rom.length !== SIZE) return fail(`File size is ${rom.length} bytes, a Whitestar CPU ROM has 131072.`);
     if (!checksumOk(rom)) return fail("Stern checksum does not match: file is damaged, not a Whitestar CPU ROM, or already modified.");
     if (DONE.some((d) => find(rom, d, FIXED).length)) { r.patched = true; return fail("This ROM already contains the LED patch."); }
-    const a = find(rom, SIG_CLEAR, FIXED);
+    const a = CLEARS.flatMap((c) => find(rom, c.sig, FIXED).map((at) => ({ c, at })));
     const b = SHAPES.flatMap((shape) => find(rom, shape.sig, FIXED).map((at) => ({ shape, at })));
     if (a.length !== 1) return fail(`Lamp driver "clear" step found ${a.length} times (need exactly 1).`);
     if (b.length !== 1) return fail(`Lamp driver "output" step found ${b.length} times (need exactly 1).`);
-    const A = a[0], B = b[0].at, shape = b[0].shape;
+    const A = a[0].at, col = A + a[0].c.col, B = b[0].at, shape = b[0].shape;
     if (!(B > A && B - A < 0x200)) return fail("The two driver steps are not in one routine.");
     const tab = (rom[B + shape.tab] << 8) | rom[B + shape.tab + 1], dp = rom[B + shape.dp];
     if (tab < 0x8000 || [0, 1, 2, 3, 4, 5, 6, 7].some((i) => rom[off(tab) + 2 * i] !== (1 << i) || rom[off(tab) + 2 * i + 1] !== 0))
@@ -157,16 +165,19 @@
       if (!early) return fail("Alternative patch: interrupt start not recognised.");
       if (rom[A + 9] !== 0xB6 || !bReloaded(rom, A + 9, B)) return fail("Alternative patch: registers after the clear step are not reloaded as expected.");
     }
-    const ranges = [[early ? A + 2 : A + 3, early ? A + 9 : A + 6], [B + 1, B + OUT_LEN]].concat(early ? [[early.T + 1, early.T + early.n]] : []);
+    const ranges = [early ? [A + 2, A + 9] : [col, col + 3], [B + 1, B + OUT_LEN]].concat(early ? [[early.T + 1, early.T + early.n]] : []);
     const into = jumpsInto(rom, A, B, ranges, early ? [[early.T, early.T + early.n]] : []);
     if (into.length) return fail(`Something may jump into the driver code (at file offset ${into.map((x) => x.toString(16)).join(", ")}).`);
-    let end = CK; while (rom[end - 1] === 0xFF) end--;                                   // trailing $FF fill before $FFED
     const code = routine(shape, tab, dp);
-    const at = r.known && r.known.at ? r.known.at : cpu(end) + MARGIN;
-    if (early) code.push(...early.code(at));
+    if (early) code.push(...early.code());
+    const fill = rom[CK - 1];                                                            // unused space is $FF or $00 before $FFED
+    let end = CK; if (fill === 0xFF || fill === 0x00) while (rom[end - 1] === fill) end--;
+    let at = r.known && r.known.at ? r.known.at : cpu(end) + MARGIN;
+    // shortcut: little room (Godzilla) -> routine right before the checksum, only behind an rts/rti; check more if a ROM ends in data
+    if (!(r.known && r.known.at) && off(at) + code.length > CK - 4 && [0x39, 0x3B].includes(rom[end - 1]) && end + code.length < CK) at = cpu(CK) - code.length;
     if (cpu(end) > at) return fail("Free space differs from the known ROM.");
-    if (off(at) + code.length > CK - 4) return fail("Not enough free space at the end of the ROM.");
-    r.plan = { clear: A, out: B, call: shape.call, tab, dp, at, code, early: early && { T: early.T, n: early.n, op: early.op, to: at + routine(shape, tab, dp).length } };
+    if (off(at) + code.length > (off(at) + code.length === CK ? CK : CK - 4)) return fail("Not enough free space at the end of the ROM.");
+    r.plan = { clear: A, col, out: B, call: shape.call, tab, dp, at, code, early: early && { T: early.T, n: early.n, op: early.op, to: at + routine(shape, tab, dp).length } };
     r.ok = true;
     return r;
   }
@@ -178,7 +189,7 @@
       o.set([0x20, 0x07, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12], plan.clear);
       const e = plan.early;
       o.set([e.op, e.to >> 8, e.to & 0xFF].concat(Array(e.n - 3).fill(0x12)), e.T);
-    } else o.set([0x12, 0x12, 0x12], plan.clear + 3);                                     // keep old column data (was: clear it)
+    } else o.set([0x12, 0x12, 0x12], plan.col);                                           // keep old column data (was: clear it)
     o.set([plan.call, plan.at >> 8, plan.at & 0xFF].concat(Array(OUT_LEN - 3).fill(0x12)), plan.out);  // jmp/jsr to new routine
     o.set(plan.code, off(plan.at));
     // Stern checksum: 8-bit sum $FF via balance byte $FFED, word $FFEE = 16-bit sum.
